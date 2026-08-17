@@ -213,7 +213,8 @@ I did not understand why Swagger was not giving me a place to enter the webhook 
 
 ### What I Learned
 
-I learned that FastAPI needs to know the expected structure of the incoming request body before Swagger can automatically display a request-body form.
+I learned that FastAPI needs to know the expected structure of the incoming request body before Swagger can automatically display a request body.
+
 ### How I Solved It
 
 I added Pydantic to the application and created a model for the webhook payload:
@@ -222,18 +223,10 @@ I added Pydantic to the application and created a model for the webhook payload:
 class WebhookPayload(BaseModel):
     event: str
     order_id: str
-I then changed the webhook endpoint so that it accepts:
-
-payload: WebhookPayload
-
-After saving the changes and refreshing Swagger, the Request Body section appeared.
-
-Result
-
-Swagger successfully displayed a JSON request body for the webhook.
 
 ## Entry 7 — JSONDecodeError Blocker
-Goal
+
+### Goal
 
 Send a test request to the webhook endpoint.
 
@@ -243,9 +236,7 @@ During an earlier webhook test, the application returned:
 
 500 Internal Server Error
 
-The terminal showed a:
-
-JSONDecodeError
+The terminal showed a JSONDecodeError.
 
 ### What Caused the Problem
 
@@ -265,7 +256,10 @@ I changed the endpoint to use the Pydantic WebhookPayload model so that FastAPI 
 
 I learned that an error does not necessarily mean that the whole application is broken. Reading the error message can help identify the specific problem.
 
+---
+
 ## Entry 8 — Successfully Receiving a Webhook Payload
+
 ### Goal
 
 Confirm that the webhook can receive a real JSON payload.
@@ -282,7 +276,8 @@ I used the following test payload:
   "event": "order.created",
   "order_id": "12345"
 }
-Result
+
+### Result
 
 The server returned:
 
@@ -297,21 +292,25 @@ The response body was:
     "order_id": "12345"
   }
 }
+
 ### What I Learned
 
 I learned how a webhook request travels into a FastAPI endpoint.
 
 I also learned that a 200 OK response indicates that the application successfully received and processed the test request.
 
-Additional Learning
+### Additional Learning
 
 I learned that Swagger UI can be used to test an API endpoint without building a separate frontend or connecting another external application.
 
-Result
+### Result
 
 The webhook receiver is working successfully.
 
+---
+
 ## Entry 9 — Understanding Pydantic Validation
+
 ### Goal
 
 Understand why the WebhookPayload model was added.
@@ -328,8 +327,8 @@ class WebhookPayload(BaseModel):
 
 This means that the webhook expects:
 
-an event
-an order_id
+* an event
+* an order_id
 
 Both values are expected to be strings.
 
@@ -339,32 +338,37 @@ Before adding the model, Swagger did not know what the webhook request body shou
 
 After adding the model, FastAPI was able to:
 
-understand the expected request structure
-show the request body in Swagger
-validate incoming data
-Result
+* understand the expected request structure
+* show the request body in Swagger
+* validate incoming data
+
+### Result
 
 I now understand that the Pydantic model acts like a structure or checklist for the information expected by the webhook.
 
+---
+
 ## Entry 10 — Current Webhook Prototype Status
+
 ### What Has Been Completed
 
 The following parts of the prototype are currently working:
 
-Python environment
-FastAPI
-Uvicorn
-Basic FastAPI application
-GET / endpoint
-POST /webhook endpoint
-JSON request body
-Pydantic request model
-Swagger testing
-Successful webhook request
-Git repository
-GitHub repository
-GitHub push
-Current Test
+* Python environment
+* FastAPI
+* Uvicorn
+* Basic FastAPI application
+* GET / endpoint
+* POST /webhook endpoint
+* JSON request body
+* Pydantic request model
+* Swagger testing
+* Successful webhook request
+* Git repository
+* GitHub repository
+* GitHub push
+
+### Current Test
 
 The webhook successfully accepts:
 
@@ -377,7 +381,7 @@ and returns:
 
 200 OK
 
-What Has Not Been Completed
+### What Has Not Been Completed
 
 The webhook currently accepts and processes the request, but it does not yet verify whether the sender is trusted.
 
@@ -385,7 +389,10 @@ The webhook currently accepts and processes the request, but it does not yet ver
 
 Add webhook signature verification.
 
+---
+
 ## Entry 11 — Learning About Webhook Verification
+
 ### Goal
 
 Understand how the application can determine whether an incoming webhook is from a trusted sender.
@@ -419,7 +426,8 @@ Our FastAPI Application
       +------ Correct ------> Accept
       |
       +------ Incorrect ----> Reject
-Current Status
+
+### Current Status
 
 Webhook receiving: Complete
 
@@ -427,57 +435,63 @@ Webhook verification: Not yet implemented
 
 ### Next Step
 
-Implement a simple webhook signature verification mechanism.
+Implement a simple webhook signature-verification mechanism.
 
 Then test:
 
-A webhook with a valid signature.
-A webhook with an invalid signature.
+1. A webhook with a valid signature.
+2. A webhook with an invalid signature.
 
-### Current Prototype Progress
-| Component                      | Status          |
-| ------------------------------ | --------------- |
-| Python environment             | Complete        |
-| FastAPI installation           | Complete        |
-| Uvicorn setup                  | Complete        |
-| Basic application              | Complete        |
-| GET `/` endpoint               | Complete        |
-| POST `/webhook` endpoint       | Complete        |
-| JSON request body              | Complete        |
-| Pydantic validation            | Complete        |
-| Swagger testing                | Complete        |
-| Git repository                 | Complete        |
-| GitHub repository              | Complete        |
-| Webhook successfully received  | Complete        |
+---
+
+# Current Prototype Progress
+
+| Component | Status |
+|---|---|
+| Python environment | Complete |
+| FastAPI installation | Complete |
+| Uvicorn setup | Complete |
+| Basic application | Complete |
+| GET / endpoint | Complete |
+| POST /webhook endpoint | Complete |
+| JSON request body | Complete |
+| Pydantic validation | Complete |
+| Swagger testing | Complete |
+| Git repository | Complete |
+| GitHub repository | Complete |
+| Webhook successfully received | Complete |
 | Webhook signature verification | Not yet started |
-| Valid signature test           | Not yet started |
-| Invalid signature test         | Not yet started |
+| Valid signature test | Not yet started |
+| Invalid signature test | Not yet started |
 
+---
 
-### Time Tracking
-| Activity                    | Planned Time   | Actual Time    |
-| --------------------------- | -------------- | -------------- |
-| Project setup               | To be recorded | To be recorded |
-| FastAPI/Uvicorn setup       | To be recorded | To be recorded |
-| First application           | To be recorded | To be recorded |
-| Webhook endpoint            | To be recorded | To be recorded |
+# Time Tracking
+
+| Activity | Planned Time | Actual Time |
+|---|---|---|
+| Project setup | To be recorded | To be recorded |
+| FastAPI/Uvicorn setup | To be recorded | To be recorded |
+| First application | To be recorded | To be recorded |
+| Webhook endpoint | To be recorded | To be recorded |
 | Request body and validation | To be recorded | To be recorded |
-| Debugging                   | To be recorded | To be recorded |
-| Git/GitHub setup            | To be recorded | To be recorded |
-| Webhook verification        | To be recorded | To be recorded |
+| Debugging | To be recorded | To be recorded |
+| Git/GitHub setup | To be recorded | To be recorded |
+| Webhook verification | To be recorded | To be recorded |
 
+---
 
-Final Reflection
+# Final Reflection
 
 To be completed after the prototype is finished.
 
 I will record:
 
-What I learned
-What was difficult
-The biggest blocker
-How I solved problems
-What I would do differently
-Whether I completed the prototype within my time-box
-What I learned about webhook verification
-What I would improve if I had more time
+* What I learned
+* What was difficult
+* The biggest blocker
+* How I solved problems
+* What I would do differently
+* Whether I completed the prototype within my time-box
+* What I learned about webhook verification
+* What I would improve if I had more time
