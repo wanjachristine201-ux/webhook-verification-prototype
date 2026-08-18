@@ -197,13 +197,13 @@ Test the `/webhook` endpoint using FastAPI's interactive Swagger documentation.
 
 I opened:
 
-`http://127.0.0.1:8000/docs`
+http://127.0.0.1:8000/docs
 
 and selected the POST `/webhook` endpoint.
 
-After clicking `Try it out`, Swagger showed:
+After clicking "Try it out", Swagger initially showed:
 
-`No parameters`
+"No parameters"
 
 There was no request body field where I could enter JSON data.
 
@@ -217,12 +217,23 @@ I learned that FastAPI needs to know the expected structure of the incoming requ
 
 ### How I Solved It
 
-I added Pydantic to the application and created a model for the webhook payload:
+I added Pydantic to the application and created a model for the webhook payload.
 
-```python
+The model contains:
+
 class WebhookPayload(BaseModel):
     event: str
     order_id: str
+
+I then changed the webhook endpoint to accept the WebhookPayload model.
+
+After saving the changes and refreshing Swagger, the Request Body section appeared.
+
+### Result
+
+Swagger successfully displayed a JSON request body for the webhook.
+
+I was then able to enter a test webhook payload and send it using the Swagger interface.
 
 ## Entry 7 — JSONDecodeError Blocker
 
@@ -232,9 +243,7 @@ Send a test request to the webhook endpoint.
 
 ### What Happened
 
-During an earlier webhook test, the application returned:
-
-500 Internal Server Error
+During an earlier webhook test, the application returned a 500 Internal Server Error.
 
 The terminal showed a JSONDecodeError.
 
@@ -270,7 +279,7 @@ I used Swagger UI to send a POST request to:
 
 http://127.0.0.1:8000/webhook
 
-I used the following test payload:
+I used this test payload:
 
 {
   "event": "order.created",
@@ -279,19 +288,13 @@ I used the following test payload:
 
 ### Result
 
-The server returned:
+The server returned 200 OK.
 
-200 OK
+The response contained the message:
 
-The response body was:
+Webhook received successfully
 
-{
-  "message": "Webhook received successfully",
-  "payload": {
-    "event": "order.created",
-    "order_id": "12345"
-  }
-}
+The response also returned the event and order ID that were sent in the request.
 
 ### What I Learned
 
@@ -319,13 +322,9 @@ Understand why the WebhookPayload model was added.
 
 I learned that Pydantic allows us to describe what information our webhook expects.
 
-The model contains:
+The model contains an event and an order_id.
 
-class WebhookPayload(BaseModel):
-    event: str
-    order_id: str
-
-This means that the webhook expects:
+The webhook therefore expects:
 
 * an event
 * an order_id
@@ -370,16 +369,7 @@ The following parts of the prototype are currently working:
 
 ### Current Test
 
-The webhook successfully accepts:
-
-{
-  "event": "order.created",
-  "order_id": "12345"
-}
-
-and returns:
-
-200 OK
+The webhook successfully accepts an order.created event with an order ID of 12345 and returns 200 OK.
 
 ### What Has Not Been Completed
 
@@ -412,20 +402,26 @@ The receiving application can then calculate and check the signature.
 The basic idea is:
 
 Trusted Sender
-      |
-      | Creates signature
-      | using shared secret
-      v
+
+Creates a signature using a shared secret.
+
+↓
+
 Webhook Request
-      |
-      v
+
+↓
+
 Our FastAPI Application
-      |
-      | Verifies signature
-      |
-      +------ Correct ------> Accept
-      |
-      +------ Incorrect ----> Reject
+
+↓
+
+Verifies the signature.
+
+↓
+
+If the signature is correct: Accept the request.
+
+If the signature is incorrect: Reject the request.
 
 ### Current Status
 
